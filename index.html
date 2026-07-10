@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comfortable Weather Map — U.S. News Top 100 Universities</title>
+<style>
+  :root { --ink:#333; --muted:#777; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:#fff; color:var(--ink); }
+  .wrap { max-width:1200px; margin:0 auto; padding:28px 20px 48px; }
+  h1 { text-align:center; font-size:clamp(22px,3.4vw,34px); font-weight:600; margin:0 0 8px; }
+  .sub { text-align:center; font-size:clamp(12px,1.6vw,15.5px); margin:0 0 22px; color:var(--ink); }
+  .maparea { position:relative; }
+  .maparea img { display:block; width:100%; height:auto; user-select:none; -webkit-user-drag:none; }
+  .dot { position:absolute; width:11px; height:11px; margin:-5.5px 0 0 -5.5px; border-radius:50%;
+         background:#1a1a1a; border:1.5px solid #fff; box-shadow:0 0 3px rgba(0,0,0,.45);
+         cursor:pointer; transition:transform .1s ease; }
+  .dot:hover, .dot.active { transform:scale(1.75); background:#c8102e; z-index:30; }
+  #tip { position:absolute; pointer-events:none; background:rgba(20,20,20,.94); color:#fff;
+         padding:8px 11px; border-radius:8px; font-size:13.5px; line-height:1.45; white-space:nowrap;
+         transform:translate(-50%,-130%); opacity:0; transition:opacity .08s; z-index:40; box-shadow:0 3px 12px rgba(0,0,0,.3); }
+  #tip .rank { color:#ffd166; font-weight:600; }
+  #tip .days { color:#8fe388; font-weight:600; }
+  .legendrow { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-top:10px; flex-wrap:wrap; }
+  .keydot { display:flex; align-items:center; gap:7px; font-size:13px; color:var(--ink); }
+  .keydot span.d { width:10px; height:10px; border-radius:50%; background:#1a1a1a; border:1.5px solid #fff; box-shadow:0 0 3px rgba(0,0,0,.4); display:inline-block; }
+  .credit { font-size:12px; color:var(--muted); }
+  .cbar { margin-top:18px; }
+  .cbar .bar { height:16px; border:1px solid #999; border-radius:3px;
+    background:linear-gradient(90deg,#ffffff 0%,#f3c9e4 10%,#b3a3cf 25%,#7fb2dd 40%,#5fc98f 55%,#e8e337 70%,#f29222 85%,#d7191c 100%); }
+  .cbar .ticks { display:flex; justify-content:space-between; font-size:12.5px; color:var(--ink); margin-top:4px; padding:0 1px; }
+  .cbar .label { text-align:center; font-size:15px; margin-top:8px; color:var(--ink); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Number of Days with Comfortable Weather</h1>
+  <p class="sub">Daily High 65–95°F &nbsp;·&nbsp; Real Feel &lt; 100°F &nbsp;·&nbsp; No Precipitation ≥ 75% of the Day &nbsp;·&nbsp; Hover a dot for school details</p>
+
+  <div class="maparea" id="maparea">
+    <img src="map-base.png" alt="Map of the continental US colored by number of comfortable weather days in 2025">
+    <div id="tip"></div>
+  </div>
+
+  <div class="legendrow">
+    <div class="keydot"><span class="d"></span> U.S. News 2026 Top 100 National Universities (101 schools incl. ties)</div>
+    <div class="credit">Weather: ERA5 via Open-Meteo + Meteostat stations, calendar year 2025 · Locations: IPEDS</div>
+  </div>
+
+  <div class="cbar">
+    <div class="bar"></div>
+    <div class="ticks"><span>0</span><span>50</span><span>100</span><span>150</span><span>200</span><span>250</span><span>300</span><span>365</span></div>
+    <div class="label">Number of Days with Comfortable Weather</div>
+  </div>
+</div>
+
+<script id="data" type="application/json">[
+ {
+  "name": "Princeton University",
+  "state": "NJ",
+  "rank": 1,
+  "days": 133,
+  "x": 85.446,
+  "y": 36.837
+ },
+ {
+  "name": "Massachusetts Institute of Technology",
+  "state": "MA",
+  "rank": 2,
+  "days": 117,
+  "x": 91.44,
+  "y": 29.163
+ },
+ {
+  "name": "Harvard University",
+  "state": "MA",
+  "rank": 3,
+  "days": 117,
+  "x": 91.398,
+  "y": 29.105
+ },
+ {
+  "name": "Stanford University",
+  "state": "CA",
+  "rank": 4,
+  "days": 192,
+  "x": 5.601,
+  "y": 47.979
+ },
+ {
+  "name": "Yale University",
+  "state": "CT",
+  "rank": 4,
+  "days": 119,
+  "x": 88.359,
+  "y": 33.164
+ },
+ {
+  "name": "University of Chicago",
+  "state": "IL",
+  "rank": 6,
+  "days": 140,
+  "x": 63.698,
+  "y": 31.344
+ },
+ {
+  "name": "Duke University",
+  "state": "NC",
+  "rank": 7,
+  "days": 182,
+  "x": 78.256,
+  "y": 53.431
+ },
+ {
+  "name": "Johns Hopkins University",
+  "state": "MD",
+  "rank": 7,
+  "days": 142,
+  "x": 82.149,
+  "y": 40.729
+ },
+ {
+  "name": "Northwestern University",
+  "state": "IL",
+  "rank": 7,
+  "days": 136,
+  "x": 63.563,
+  "y": 30.342
+ },
+ {
+  "name": "University of Pennsylvania",
+  "state": "PA",
+  "rank": 7,
+  "days": 137,
+  "x": 84.548,
+  "y": 38.355
+ },
+ {
+  "name": "California Institute of Technology",
+  "state": "CA",
+  "rank": 11,
+  "days": 224,
+  "x": 12.393,
+  "y": 60.544
+ },
+ {
+  "name": "Cornell University",
+  "state": "NY",
+  "rank": 12,
+  "days": 109,
+  "x": 82.381,
+  "y": 28.827
+ },
+ {
+  "name": "Brown University",
+  "state": "RI",
+  "rank": 13,
+  "days": 120,
+  "x": 90.918,
+  "y": 31.198
+ },
+ {
+  "name": "Dartmouth College",
+  "state": "NH",
+  "rank": 13,
+  "days": 134,
+  "x": 89.429,
+  "y": 24.03
+ },
+ {
+  "name": "Columbia University",
+  "state": "NY",
+  "rank": 15,
+  "days": 129,
+  "x": 86.619,
+  "y": 35.083
+ },
+ {
+  "name": "University of California-Berkeley",
+  "state": "CA",
+  "rank": 15,
+  "days": 217,
+  "x": 5.445,
+  "y": 46.29
+ },
+ {
+  "name": "University of California-Los Angeles",
+  "state": "CA",
+  "rank": 17,
+  "days": 237,
+  "x": 11.862,
+  "y": 60.795
+ },
+ {
+  "name": "Rice University",
+  "state": "TX",
+  "rank": 17,
+  "days": 187,
+  "x": 50.585,
+  "y": 77.413
+ },
+ {
+  "name": "Vanderbilt University",
+  "state": "TN",
+  "rank": 17,
+  "days": 158,
+  "x": 65.036,
+  "y": 52.876
+ },
+ {
+  "name": "University of Notre Dame",
+  "state": "IN",
+  "rank": 20,
+  "days": 138,
+  "x": 65.985,
+  "y": 31.668
+ },
+ {
+  "name": "Carnegie Mellon University",
+  "state": "PA",
+  "rank": 20,
+  "days": 124,
+  "x": 76.568,
+  "y": 36.475
+ },
+ {
+  "name": "University of Michigan-Ann Arbor",
+  "state": "MI",
+  "rank": 20,
+  "days": 133,
+  "x": 70.194,
+  "y": 29.472
+ },
+ {
+  "name": "Washington University in St. Louis",
+  "state": "MO",
+  "rank": 20,
+  "days": 158,
+  "x": 59.142,
+  "y": 43.329
+ },
+ {
+  "name": "Emory University",
+  "state": "GA",
+  "rank": 24,
+  "days": 192,
+  "x": 69.201,
+  "y": 61.87
+ },
+ {
+  "name": "Georgetown University",
+  "state": "DC",
+  "rank": 24,
+  "days": 147,
+  "x": 81.389,
+  "y": 42.333
+ },
+ {
+  "name": "University of Virginia",
+  "state": "VA",
+  "rank": 26,
+  "days": 152,
+  "x": 78.986,
+  "y": 45.665
+ },
+ {
+  "name": "University of North Carolina-Chapel Hill",
+  "state": "NC",
+  "rank": 26,
+  "days": 184,
+  "x": 78.066,
+  "y": 53.772
+ },
+ {
+  "name": "University of Southern California",
+  "state": "CA",
+  "rank": 28,
+  "days": 237,
+  "x": 12.127,
+  "y": 60.987
+ },
+ {
+  "name": "University of California-San Diego",
+  "state": "CA",
+  "rank": 29,
+  "days": 248,
+  "x": 13.889,
+  "y": 65.352
+ },
+ {
+  "name": "University of Florida",
+  "state": "FL",
+  "rank": 30,
+  "days": 231,
+  "x": 72.525,
+  "y": 77.686
+ },
+ {
+  "name": "University of Texas-Austin",
+  "state": "TX",
+  "rank": 30,
+  "days": 214,
+  "x": 46.658,
+  "y": 75.256
+ },
+ {
+  "name": "New York University",
+  "state": "NY",
+  "rank": 32,
+  "days": 129,
+  "x": 86.559,
+  "y": 35.384
+ },
+ {
+  "name": "Georgia Institute of Technology",
+  "state": "GA",
+  "rank": 32,
+  "days": 192,
+  "x": 69.084,
+  "y": 61.937
+ },
+ {
+  "name": "University of California-Davis",
+  "state": "CA",
+  "rank": 32,
+  "days": 181,
+  "x": 6.303,
+  "y": 43.742
+ },
+ {
+  "name": "University of California-Irvine",
+  "state": "CA",
+  "rank": 32,
+  "days": 245,
+  "x": 12.872,
+  "y": 62.411
+ },
+ {
+  "name": "University of Illinois-Urbana-Champaign",
+  "state": "IL",
+  "rank": 36,
+  "days": 160,
+  "x": 62.64,
+  "y": 37.768
+ },
+ {
+  "name": "Boston College",
+  "state": "MA",
+  "rank": 36,
+  "days": 117,
+  "x": 91.312,
+  "y": 29.251
+ },
+ {
+  "name": "Tufts University",
+  "state": "MA",
+  "rank": 36,
+  "days": 117,
+  "x": 91.398,
+  "y": 28.975
+ },
+ {
+  "name": "University of Wisconsin-Madison",
+  "state": "WI",
+  "rank": 36,
+  "days": 137,
+  "x": 60.665,
+  "y": 26.43
+ },
+ {
+  "name": "University of California-Santa Barbara",
+  "state": "CA",
+  "rank": 40,
+  "days": 278,
+  "x": 9.502,
+  "y": 59.48
+ },
+ {
+  "name": "Ohio State University-Columbus",
+  "state": "OH",
+  "rank": 40,
+  "days": 144,
+  "x": 71.416,
+  "y": 38.169
+ },
+ {
+  "name": "Boston University",
+  "state": "MA",
+  "rank": 42,
+  "days": 117,
+  "x": 91.415,
+  "y": 29.194
+ },
+ {
+  "name": "Rutgers University-New Brunswick",
+  "state": "NJ",
+  "rank": 42,
+  "days": 130,
+  "x": 85.805,
+  "y": 36.264
+ },
+ {
+  "name": "University of Maryland-College Park",
+  "state": "MD",
+  "rank": 42,
+  "days": 145,
+  "x": 81.606,
+  "y": 42.03
+ },
+ {
+  "name": "University of Washington",
+  "state": "WA",
+  "rank": 42,
+  "days": 139,
+  "x": 5.37,
+  "y": 8.949
+ },
+ {
+  "name": "University of Rochester",
+  "state": "NY",
+  "rank": 46,
+  "days": 136,
+  "x": 80.452,
+  "y": 26.235
+ },
+ {
+  "name": "Lehigh University",
+  "state": "PA",
+  "rank": 46,
+  "days": 134,
+  "x": 84.235,
+  "y": 35.852
+ },
+ {
+  "name": "Purdue University",
+  "state": "IN",
+  "rank": 46,
+  "days": 159,
+  "x": 64.85,
+  "y": 36.534
+ },
+ {
+  "name": "University of Georgia",
+  "state": "GA",
+  "rank": 46,
+  "days": 197,
+  "x": 70.8,
+  "y": 61.236
+ },
+ {
+  "name": "Northeastern University",
+  "state": "MA",
+  "rank": 46,
+  "days": 117,
+  "x": 91.447,
+  "y": 29.237
+ },
+ {
+  "name": "Wake Forest University",
+  "state": "NC",
+  "rank": 51,
+  "days": 163,
+  "x": 76.004,
+  "y": 52.925
+ },
+ {
+  "name": "Case Western Reserve University",
+  "state": "OH",
+  "rank": 51,
+  "days": 123,
+  "x": 73.765,
+  "y": 32.414
+ },
+ {
+  "name": "Texas A&M University-College Station",
+  "state": "TX",
+  "rank": 51,
+  "days": 202,
+  "x": 49.014,
+  "y": 73.974
+ },
+ {
+  "name": "Virginia Polytechnic Institute and State University",
+  "state": "VA",
+  "rank": 51,
+  "days": 144,
+  "x": 75.759,
+  "y": 48.744
+ },
+ {
+  "name": "College of William and Mary",
+  "state": "VA",
+  "rank": 51,
+  "days": 156,
+  "x": 82.003,
+  "y": 48.59
+ },
+ {
+  "name": "Florida State University",
+  "state": "FL",
+  "rank": 51,
+  "days": 210,
+  "x": 69.252,
+  "y": 74.644
+ },
+ {
+  "name": "University of California-Merced",
+  "state": "CA",
+  "rank": 57,
+  "days": 182,
+  "x": 8.53,
+  "y": 48.22
+ },
+ {
+  "name": "Villanova University",
+  "state": "PA",
+  "rank": 57,
+  "days": 136,
+  "x": 84.302,
+  "y": 38.029
+ },
+ {
+  "name": "University of Minnesota",
+  "state": "MN",
+  "rank": 59,
+  "days": 137,
+  "x": 54.226,
+  "y": 19.188
+ },
+ {
+  "name": "Stony Brook University",
+  "state": "NY",
+  "rank": 59,
+  "days": 115,
+  "x": 88.033,
+  "y": 34.676
+ },
+ {
+  "name": "George Washington University",
+  "state": "DC",
+  "rank": 59,
+  "days": 147,
+  "x": 81.431,
+  "y": 42.369
+ },
+ {
+  "name": "Pennsylvania State University-University Park",
+  "state": "PA",
+  "rank": 59,
+  "days": 131,
+  "x": 80.062,
+  "y": 35.128
+ },
+ {
+  "name": "Santa Clara University",
+  "state": "CA",
+  "rank": 59,
+  "days": 200,
+  "x": 5.987,
+  "y": 48.289
+ },
+ {
+  "name": "North Carolina State University",
+  "state": "NC",
+  "rank": 64,
+  "days": 181,
+  "x": 78.698,
+  "y": 54.255
+ },
+ {
+  "name": "University of Massachusetts-Amherst",
+  "state": "MA",
+  "rank": 64,
+  "days": 111,
+  "x": 89.031,
+  "y": 29.061
+ },
+ {
+  "name": "Michigan State University",
+  "state": "MI",
+  "rank": 64,
+  "days": 135,
+  "x": 68.948,
+  "y": 27.74
+ },
+ {
+  "name": "University of Miami",
+  "state": "FL",
+  "rank": 64,
+  "days": 240,
+  "x": 76.002,
+  "y": 92.667
+ },
+ {
+  "name": "Rensselaer Polytechnic Institute",
+  "state": "NY",
+  "rank": 64,
+  "days": 118,
+  "x": 87.098,
+  "y": 27.748
+ },
+ {
+  "name": "Brandeis University",
+  "state": "MA",
+  "rank": 69,
+  "days": 118,
+  "x": 91.159,
+  "y": 29.138
+ },
+ {
+  "name": "Tulane University",
+  "state": "LA",
+  "rank": 69,
+  "days": 189,
+  "x": 59.459,
+  "y": 76.565
+ },
+ {
+  "name": "University of Connecticut",
+  "state": "CT",
+  "rank": 69,
+  "days": 119,
+  "x": 89.496,
+  "y": 31.263
+ },
+ {
+  "name": "University of Pittsburgh",
+  "state": "PA",
+  "rank": 69,
+  "days": 124,
+  "x": 76.549,
+  "y": 36.472
+ },
+ {
+  "name": "Binghamton University",
+  "state": "NY",
+  "rank": 73,
+  "days": 112,
+  "x": 83.249,
+  "y": 30.199
+ },
+ {
+  "name": "Indiana University-Bloomington",
+  "state": "IN",
+  "rank": 73,
+  "days": 145,
+  "x": 65.502,
+  "y": 41.351
+ },
+ {
+  "name": "Syracuse University",
+  "state": "NY",
+  "rank": 75,
+  "days": 122,
+  "x": 82.968,
+  "y": 26.578
+ },
+ {
+  "name": "University of Buffalo",
+  "state": "NY",
+  "rank": 75,
+  "days": 137,
+  "x": 78.505,
+  "y": 26.714
+ },
+ {
+  "name": "University of California-Riverside",
+  "state": "CA",
+  "rank": 75,
+  "days": 238,
+  "x": 13.735,
+  "y": 61.174
+ },
+ {
+  "name": "Clemson University",
+  "state": "SC",
+  "rank": 75,
+  "days": 187,
+  "x": 71.706,
+  "y": 58.476
+ },
+ {
+  "name": "Rutgers University-Newark",
+  "state": "NJ",
+  "rank": 75,
+  "days": 128,
+  "x": 86.259,
+  "y": 35.347
+ },
+ {
+  "name": "Colorado School of Mines",
+  "state": "CO",
+  "rank": 80,
+  "days": 150,
+  "x": 34.078,
+  "y": 39.117
+ },
+ {
+  "name": "Stevens Institute of Technology",
+  "state": "NJ",
+  "rank": 80,
+  "days": 129,
+  "x": 86.512,
+  "y": 35.325
+ },
+ {
+  "name": "New Jersey Institute of Technology",
+  "state": "NJ",
+  "rank": 80,
+  "days": 128,
+  "x": 86.257,
+  "y": 35.336
+ },
+ {
+  "name": "Drexel University",
+  "state": "PA",
+  "rank": 80,
+  "days": 137,
+  "x": 84.555,
+  "y": 38.339
+ },
+ {
+  "name": "Pepperdine University",
+  "state": "CA",
+  "rank": 84,
+  "days": 241,
+  "x": 11.417,
+  "y": 60.924
+ },
+ {
+  "name": "University of Illinois-Chicago",
+  "state": "IL",
+  "rank": 84,
+  "days": 139,
+  "x": 63.613,
+  "y": 31.024
+ },
+ {
+  "name": "Worcester Polytechnic Institute",
+  "state": "MA",
+  "rank": 84,
+  "days": 122,
+  "x": 90.238,
+  "y": 29.485
+ },
+ {
+  "name": "Yeshiva University",
+  "state": "NY",
+  "rank": 84,
+  "days": 129,
+  "x": 86.672,
+  "y": 34.921
+ },
+ {
+  "name": "University of California-Santa Cruz",
+  "state": "CA",
+  "rank": 88,
+  "days": 151,
+  "x": 5.784,
+  "y": 49.635
+ },
+ {
+  "name": "Howard University",
+  "state": "DC",
+  "rank": 88,
+  "days": 146,
+  "x": 81.481,
+  "y": 42.281
+ },
+ {
+  "name": "Marquette University",
+  "state": "WI",
+  "rank": 88,
+  "days": 125,
+  "x": 63.146,
+  "y": 26.569
+ },
+ {
+  "name": "University of Delaware",
+  "state": "DE",
+  "rank": 88,
+  "days": 139,
+  "x": 83.609,
+  "y": 39.391
+ },
+ {
+  "name": "American University",
+  "state": "DC",
+  "rank": 88,
+  "days": 147,
+  "x": 81.363,
+  "y": 42.229
+ },
+ {
+  "name": "Baylor University",
+  "state": "TX",
+  "rank": 88,
+  "days": 225,
+  "x": 47.696,
+  "y": 70.432
+ },
+ {
+  "name": "Rochester Institute of Technology",
+  "state": "NY",
+  "rank": 88,
+  "days": 135,
+  "x": 80.38,
+  "y": 26.396
+ },
+ {
+  "name": "Southern Methodist University",
+  "state": "TX",
+  "rank": 88,
+  "days": 177,
+  "x": 48.263,
+  "y": 65.482
+ },
+ {
+  "name": "University of South Florida",
+  "state": "FL",
+  "rank": 88,
+  "days": 222,
+  "x": 72.415,
+  "y": 83.735
+ },
+ {
+  "name": "Fordham University",
+  "state": "NY",
+  "rank": 97,
+  "days": 129,
+  "x": 86.752,
+  "y": 34.888
+ },
+ {
+  "name": "Florida International University",
+  "state": "FL",
+  "rank": 97,
+  "days": 231,
+  "x": 75.842,
+  "y": 92.529
+ },
+ {
+  "name": "Rutgers University-Camden",
+  "state": "NJ",
+  "rank": 97,
+  "days": 138,
+  "x": 84.669,
+  "y": 38.366
+ },
+ {
+  "name": "University of Colorado-Boulder",
+  "state": "CO",
+  "rank": 97,
+  "days": 141,
+  "x": 33.999,
+  "y": 38.134
+ },
+ {
+  "name": "Texas Christian University",
+  "state": "TX",
+  "rank": 97,
+  "days": 206,
+  "x": 47.286,
+  "y": 65.994
+ }
+]</script>
+<script>
+  const colleges = JSON.parse(document.getElementById('data').textContent);
+  const area = document.getElementById('maparea');
+  const tip = document.getElementById('tip');
+
+  colleges.forEach(c => {
+    const d = document.createElement('div');
+    d.className = 'dot';
+    d.style.left = c.x + '%';
+    d.style.top = c.y + '%';
+    d.setAttribute('aria-label', c.name);
+    const show = () => {
+      tip.innerHTML = '<span class="rank">#' + c.rank + '</span> ' + c.name + ' (' + c.state + ')<br>' +
+                      '<span class="days">' + c.days + '</span> comfortable days in 2025';
+      tip.style.left = c.x + '%';
+      tip.style.top = c.y + '%';
+      tip.style.opacity = 1;
+      d.classList.add('active');
+    };
+    const hide = () => { tip.style.opacity = 0; d.classList.remove('active'); };
+    d.addEventListener('mouseenter', show);
+    d.addEventListener('mouseleave', hide);
+    d.addEventListener('click', (e) => { e.stopPropagation(); show(); });
+    area.appendChild(d);
+  });
+  document.body.addEventListener('click', () => { tip.style.opacity = 0;
+    document.querySelectorAll('.dot.active').forEach(x => x.classList.remove('active')); });
+</script>
+</body>
+</html>
